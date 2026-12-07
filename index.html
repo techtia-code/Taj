@@ -10,7 +10,7 @@
 <body>
 <canvas id="c"></canvas>
 <button id="mus" aria-label="Play or pause our song">♪</button>
-<audio id="aud" loop></audio>
+<audio id="aud" loop preload="auto"></audio>
 <section class="hero">
   <small>Today is all about you</small>
   <h1>Happy Birthday,<br><em id="nm">Tajarie</em></h1>
@@ -103,9 +103,19 @@ setInterval(()=>{const h=document.createElement('div');h.className='f';h.textCon
 (()=>{const sh=$('#show'),dots=$('#dots');let cur=0,t;
   PHOTOS.forEach((p,i)=>{const d=document.createElement('div');d.className='sl';
     d.style.background=['#ffd1da','#ffe1b8','#f9c9e0','#ffd9c4'][i%4];
-    if(p.vid){d.dataset.v='1';const v=document.createElement('video');v.src=p.vid;v.controls=true;v.playsInline=true;v.preload='metadata';v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';
-      const A=$('#aud');let was=false;v.onplay=()=>{was=!A.paused;A.pause()};v.onpause=v.onended=()=>{if(was&&A.src)A.play().catch(()=>{});was=false};
-      v.onended=()=>go(cur+1);d.appendChild(v)}
+    if(p.vid){d.dataset.v='1';
+      const v=document.createElement('video');
+      v.src=p.vid+'#t=0.1';            /* shows a preview frame on phones */
+      v.controls=true;v.playsInline=true;
+      v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+      v.preload='metadata';
+      v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';
+      const A=$('#aud');let was=false;
+      v.onplay=()=>{was=!A.paused;A.pause()};
+      v.onpause=()=>{if(was&&A.src)A.play().catch(()=>{});was=false};
+      v.onended=()=>go(cur+1);
+      v.onerror=()=>{const m=document.createElement('div');m.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:1rem;color:#fff;background:#000c';m.textContent='This video could not play on this device. Try re-saving it as an H.264 MP4.';d.appendChild(m)};
+      d.appendChild(v)}
     else if(p.src){const im=new Image();im.src=p.src;im.alt=p.cap||'';d.appendChild(im)}else d.textContent=p.e||'💖';
     if(p.cap){const c=document.createElement('div');c.className='cap';c.textContent=p.cap;if(p.vid)c.style.cssText='top:0;bottom:auto;padding:18px 20px 46px;background:linear-gradient(#000a,transparent)';c.style.pointerEvents='none';d.appendChild(c)}
     sh.insertBefore(d,$('#pv'));
@@ -121,7 +131,7 @@ if(SONG){const a=$('#aud'),b=$('#mus');a.src=SONG;b.style.display='block';
   $('#go').addEventListener('click',()=>{a.play().then(set).catch(()=>{})})}
 
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.15});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('.reveal').forEach(el=>el.onclick,io.observe&&document.querySelectorAll('.reveal').forEach(el=>io.observe(el)));
 </script>
 </body>
 </html>
