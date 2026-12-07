@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, my love</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="mus" aria-label="Play or pause our song">♪</button>
+<audio id="aud" loop></audio>
+<section class="hero">
+  <small>Today is all about you</small>
+  <h1>Happy Birthday,<br><em id="nm">My Love</em></h1>
+  <p>I made you something small, to say something big.</p>
+  <button class="btn" id="go">Open your surprise 🎁</button>
+</section>
+
+<section class="reveal">
+  <h2>A letter for you</h2><p class="sub">Read it slowly.</p>
+  <div class="letter" id="letter"></div>
+</section>
+
+<section class="reveal">
+  <h2>Us, in pictures</h2><p class="sub">Every frame is a favorite.</p>
+  <div class="show" id="show"><button class="nav" id="pv" style="left:10px">‹</button><button class="nav" id="nx" style="right:10px">›</button></div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section class="reveal">
+  <h2>Reasons I love you</h2><p class="sub">Tap each one.</p>
+  <div class="grid" id="reasons"></div>
+</section>
+
+<section class="reveal">
+  <h2>Our little story</h2><p class="sub">Moments I keep close.</p>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section class="reveal">
+  <h2>Make a wish</h2><p class="sub">Tap the cake.</p>
+  <div class="cake" id="cake">🎂</div>
+  <div id="wish"></div>
+</section>
+
+<footer>Made with ♥ just for you</footer>
+
+<script>
+/* ✏️ EDIT THESE: make it yours */
+const CONFIG={
+  name:"My Love",
+  from:"Your Love",
+  letter:"Happy birthday to the person who makes ordinary days feel like celebrations. Thank you for your patience, your laugh, and the way you make me feel safe. I hope this year brings you everything you give so freely to everyone around you. I’m so proud of you, and I’m so lucky to be yours.",
+  reasons:[
+    ["Your smile","It fixes my worst days without you even trying."],
+    ["Your heart","You care deeply, and it shows in the little things."],
+    ["Your laugh","My favorite sound in the whole world."],
+    ["Your drive","You inspire me to chase my own goals."],
+    ["Your hugs","Home is wherever you are."],
+    ["You, just you","There is no one else like you."]
+  ],
+  story:[
+    ["The day we met","Something told me you’d matter."],
+    ["Our first date","Nervous, happy, and already hooked."],
+    ["A favorite memory","Add your own special moment here."],
+    ["Today","One more year of you. I’m grateful."]
+  ],
+  wishes:["May this year be your best one yet ✨","I wish you endless joy and big wins 🏆","Wishing you love in every little moment 💖","May all your dreams come true 🌙"]
+};
+/* 📸 Slides: photo = {src:"file.jpeg", cap:"..."}  video = {vid:"file.mp4", cap:"..."}  Song: SONG="song.mp3" */
+const PHOTOS=[
+  {src:"photo.jpeg",cap:"Our first photo together"},
+  {src:"photo2.jpeg",cap:"A day I never want to forget"},
+  {vid:"video.mp4",cap:"When you made me laugh the hardest"}
+];
+const SONG="";
+const $=s=>document.querySelector(s);
+$('#nm').textContent=CONFIG.name;
+$('#letter').innerHTML=CONFIG.letter+'<span>— '+CONFIG.from+' ♥</span>';
+$('#reasons').innerHTML=CONFIG.reasons.map((r,i)=>`<div class="reason"><b>${i+1}. ${r[0]}</b><p>${r[1]}</p></div>`).join('');
+$('#tl').innerHTML=CONFIG.story.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+document.querySelectorAll('.reason').forEach(el=>el.onclick=()=>el.classList.toggle('open'));
+
+const cv=$('#c'),cx=cv.getContext('2d');let ps=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+function burst(){const cols=['#e0566f','#d9a441','#ff9eb5','#fff','#7fd1c7'];
+  for(let i=0;i<140;i++)ps.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-14-2,s:Math.random()*7+3,c:cols[i%5],r:Math.random()*6,l:130})}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);
+  ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;p.l--;cx.save();cx.globalAlpha=Math.min(1,p.l/40);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});
+  requestAnimationFrame(tick)}tick();
+
+$('#go').onclick=()=>{burst();setTimeout(burst,350);document.querySelectorAll('section')[1].scrollIntoView({behavior:'smooth'})};
+$('#cake').onclick=()=>{burst();$('#wish').textContent=CONFIG.wishes[Math.floor(Math.random()*CONFIG.wishes.length)]};
+
+setInterval(()=>{const h=document.createElement('div');h.className='f';h.textContent=['♥','♡','✦'][Math.floor(Math.random()*3)];
+  h.style.left=Math.random()*100+'vw';h.style.fontSize=(12+Math.random()*22)+'px';h.style.animationDuration=(7+Math.random()*7)+'s';
+  document.body.appendChild(h);setTimeout(()=>h.remove(),14000)},700);
+
+/* slideshow */
+(()=>{const sh=$('#show'),dots=$('#dots');let cur=0,t;
+  PHOTOS.forEach((p,i)=>{const d=document.createElement('div');d.className='sl';
+    d.style.background=['#ffd1da','#ffe1b8','#f9c9e0','#ffd9c4'][i%4];
+    if(p.vid){d.dataset.v='1';const v=document.createElement('video');v.src=p.vid;v.controls=true;v.playsInline=true;v.preload='metadata';v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';
+      const A=$('#aud');let was=false;v.onplay=()=>{was=!A.paused;A.pause()};v.onpause=v.onended=()=>{if(was&&A.src)A.play().catch(()=>{});was=false};
+      v.onended=()=>go(cur+1);d.appendChild(v)}
+    else if(p.src){const im=new Image();im.src=p.src;im.alt=p.cap||'';d.appendChild(im)}else d.textContent=p.e||'💖';
+    if(p.cap){const c=document.createElement('div');c.className='cap';c.textContent=p.cap;if(p.vid)c.style.cssText='top:0;bottom:auto;padding:18px 20px 46px;background:linear-gradient(#000a,transparent)';c.style.pointerEvents='none';d.appendChild(c)}
+    sh.insertBefore(d,$('#pv'));
+    const dt=document.createElement('i');dt.onclick=()=>go(i);dots.appendChild(dt)});
+  const sl=()=>sh.querySelectorAll('.sl'),dt=()=>dots.children;
+  function go(n){cur=(n+PHOTOS.length)%PHOTOS.length;sl().forEach((e,i)=>e.classList.toggle('on',i===cur));[...dt()].forEach((e,i)=>e.classList.toggle('on',i===cur));clearInterval(t);sh.querySelectorAll('video').forEach(v=>v.pause());if(!sl()[cur].dataset.v)t=setInterval(()=>go(cur+1),4500)}
+  $('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);go(0)})();
+
+/* music */
+if(SONG){const a=$('#aud'),b=$('#mus');a.src=SONG;b.style.display='block';
+  const set=()=>{b.textContent=a.paused?'♪':'❚❚'};
+  b.onclick=()=>{a.paused?a.play().catch(()=>{}):a.pause();set()};
+  $('#go').addEventListener('click',()=>{a.play().then(set).catch(()=>{})})}
+
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
